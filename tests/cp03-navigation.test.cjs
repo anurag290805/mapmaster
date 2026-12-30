@@ -37,6 +37,20 @@ test("a pending introduction is not forced again after a reload", () => {
   assert.equal(shouldShowOnboarding("pending", false), false);
   assert.equal(shouldShowOnboarding("done", false), false);
 });
+function bodyFixture() {
+  const classes = new Set();
+  return {
+    classList: {
+      contains: (name) => classes.has(name),
+      toggle(name, force) {
+        if (force) classes.add(name);
+        else classes.delete(name);
+        return classes.has(name);
+      },
+    },
+  };
+}
+
 test("screen transition stays exclusive and stops an exited game", () => {
   const fs = require("node:fs"),
     vm = require("node:vm");
@@ -84,7 +98,7 @@ test("screen transition stays exclusive and stops an exited game", () => {
     gameState: { startTime: 1 },
     updateBreadcrumb() {},
     window: { scrollTo() {} },
-    document: { dispatchEvent() {} },
+    document: { body: bodyFixture(), dispatchEvent() {} },
     CustomEvent: class {
       constructor(name, opts) {
         this.detail = opts.detail;
@@ -96,7 +110,9 @@ test("screen transition stays exclusive and stops an exited game", () => {
   ctx.showScreen("play");
   ctx.showScreen("scope");
   ctx.showScreen("game");
+  assert.equal(ctx.document.body.classList.contains("mm-in-game"), true);
   ctx.showScreen("start");
+  assert.equal(ctx.document.body.classList.contains("mm-in-game"), false);
   assert.deepEqual(
     Object.keys(screens).filter(
       (k) => !screens[k].classList.contains("hidden"),
@@ -298,6 +314,7 @@ test("repeated starts and navigation leave at most one live challenge timer", ()
       },
     },
     document: {
+      body: bodyFixture(),
       getElementById() {
         return null;
       },
@@ -352,11 +369,13 @@ test("repeated starts and navigation leave at most one live challenge timer", ()
   );
   ctx.startGame();
   ctx.startGame();
+  assert.equal(ctx.document.body.classList.contains("mm-in-game"), true);
   assert.equal(active.size, 1);
   now += 1000;
   [...active.values()][0]();
   assert.equal(gameState.timeLeft, 119);
   ctx.showScreen("play");
+  assert.equal(ctx.document.body.classList.contains("mm-in-game"), false);
   assert.equal(active.size, 0);
   assert.equal(gameState.timerInterval, null);
   ctx.showScreen("start");
