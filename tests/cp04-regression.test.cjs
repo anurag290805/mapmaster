@@ -20,6 +20,7 @@ function runtime(type) {
     phase: "active",
   };
   const ctx = {
+    document: { getElementById: () => null },
     gameState: state,
     stateInput: { value: "" },
     CURRENT_REGIONS: ["Afghanistan", "Japan"],
@@ -176,7 +177,7 @@ test("Bosnia flag questions reject a stale Paraguay legacy answer", () => {
 test("all 129 active Flag Sprint assets have verified canonical identities", () => {
   const data = fs.readFileSync("js/data.js", "utf8");
   const modes = fs.readFileSync("js/modes.js", "utf8");
-  const ctx = { globalThis: {} };
+  const ctx = { globalThis: {}, document: { getElementById: () => null } };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(
