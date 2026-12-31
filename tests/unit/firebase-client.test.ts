@@ -1,4 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+// The client reads configuration at import time, before the SDK mocks run.
+vi.hoisted(() => {
+  vi.stubEnv("VITE_FIREBASE_API_KEY", "unit-test");
+  vi.stubEnv("VITE_FIREBASE_AUTH_DOMAIN", "example.test");
+  vi.stubEnv("VITE_FIREBASE_PROJECT_ID", "demo-mapmaster");
+  vi.stubEnv("VITE_FIREBASE_APP_ID", "unit-test");
+  vi.stubEnv("VITE_USE_FIREBASE_EMULATORS", "false");
+});
+afterAll(() => vi.unstubAllEnvs());
 
 const firebase = vi.hoisted(() => ({
   createUserWithEmailAndPassword: vi.fn(),
