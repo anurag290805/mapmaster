@@ -6,16 +6,7 @@ const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const accountA = `mapmaster-a-${id}@example.test`;
 const accountB = `mapmaster-b-${id}@example.test`;
 const isolationA = `mapmaster-isolation-a-${id}@example.test`;
-const configuredProjectId =
-  process.env.VITE_FIREBASE_PROJECT_ID ??
-  readFileSync(".env.local", "utf8").match(
-    /^VITE_FIREBASE_PROJECT_ID=(.+)$/m,
-  )?.[1];
-
-if (!configuredProjectId)
-  throw new Error(
-    "Set VITE_FIREBASE_PROJECT_ID for Firebase emulator E2E tests.",
-  );
+let configuredProjectId: string | undefined;
 
 async function dismissGuide(page: import("@playwright/test").Page) {
   const skip = page.getByRole("button", { name: "Skip for now" });
@@ -132,6 +123,19 @@ test.describe("Firebase emulator cloud synchronization", () => {
     ),
     "Run npm run test:e2e:emulator with Auth, Firestore, and the browser emulator mode enabled.",
   );
+
+  test.beforeAll(() => {
+    configuredProjectId =
+      process.env.VITE_FIREBASE_PROJECT_ID ??
+      readFileSync(".env.local", "utf8").match(
+        /^VITE_FIREBASE_PROJECT_ID=(.+)$/m,
+      )?.[1];
+
+    if (!configuredProjectId)
+      throw new Error(
+        "Set VITE_FIREBASE_PROJECT_ID for Firebase emulator E2E tests.",
+      );
+  });
 
   test("emulator-backed cloud saves quiesce after echoes and one local edit", async ({
     browser,
