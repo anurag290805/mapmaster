@@ -1,6 +1,6 @@
 # V1 launch closure
 
-Target: 2027-01-06. Owner direction: fix existing functionality, add no new
+Readiness target: 2027-01-05. Owner direction: fix existing functionality, add no new
 features, and defer unfinished or uncleared scope rather than extending the
 schedule. The target is not permission to publish an uncleared artifact.
 
@@ -55,3 +55,28 @@ owner acceptance are satisfied.
 
 Do not mark any geography, license, security or owner approval as complete
 based merely on the deadline, a green build or an automated test result.
+
+## Private verification at 10422f864aa1c0d7fa84b6cbb4d4f76abd2fe360
+
+Node 24.24.0, clean lockfile install, Python 3.13 with the pinned CP05
+requirements installed via uv. The CP04 VM now represents missing optional
+keyboard controls. Firebase unit tests configure only mocked clients. Emulator
+project lookup runs inside the existing emulator suite. No assertions changed.
+
+- npm run check passed 114 legacy and 35 unit tests, TypeScript, ESLint,
+  Prettier and the production build.
+- npm run test:e2e with one worker and MAPMASTER_BROWSER_PATH pointing to
+  standalone Chromium 158.0.8127.0 passed 330 cases with zero failures.
+  Development passed 128 and skipped 9. Production at root and at /mapmaster/
+  each passed 101 and skipped 36. Existing project conditions and the disabled
+  Firebase emulator suite account for 81 skips. Physical devices, other engines,
+  live accounts, cloud sync and hosted Pages remain unverified.
+- Private QA only. The 52 files in MapMaster-PRIVATE-QA-only.zip matched
+  dist-e2e-subpath byte for byte. ZIP SHA-256
+  `94865c24c1b2bb9ae4937c057663764297574bd062f474e0671892965ffa6b01`.
+  This local archive contains uncleared assets. Do not redistribute or deploy.
+- The public-beta build correctly refused Australia, Brazil, Canada, China,
+  Germany, Japan, Spain, UAE, USA and World SVGs. Obtain the later local
+  clearance branch or ZIP before reconciling approved geography, data and
+  licenses. Keep accounts and cloud sync deferred. Repeat acceptance on an
+  approved restricted artifact and obtain owner sign-off before hosting.
